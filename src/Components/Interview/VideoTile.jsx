@@ -1,10 +1,54 @@
+
+
+import { useState , useEffect ,  useRef } from "react";
 import { CameraOffIcon } from "../../icons";
 
-export default function VideoTile({ label, imgSrc, cameraOff = false }) {
+
+export default function VideoTile({label , imgSrc, cameraOff = false , isLive = false}){
+  
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+
+  useEffect(() => {
+    if(isLive && !cameraOff){
+      navigator.mediaDevices
+        .getUserMedia({video : true , audio : true})
+        .then((stream) => {
+          streamRef.current = stream;
+          if(videoRef.current){
+            videoRef.current.srcObject = stream;
+          }
+        })
+        .catch((err)=> {
+          console.error("Camera access denied",err);
+        })
+    }else{
+      //stop camera 
+      if(streamRef.current){
+        streamRef.current.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+      }
+
+      if(videoRef.current){
+        videoRef.current.srcObject = null;
+      }
+
+
+      
+    }
+    return () => {
+        if(streamRef.current){
+          streamRef.current.getTracks().forEach((track) => track.stop());
+        }
+    }
+  },[isLive,cameraOff]);
+
+
   return (
     <div
       style={{
-        flex: 1,
+        width: "100%",           // ← ADD
+        height: "100%",          // ← ADD
         position: "relative",
         borderRadius: 12,
         overflow: "hidden",
@@ -12,7 +56,29 @@ export default function VideoTile({ label, imgSrc, cameraOff = false }) {
         minHeight: 0,
       }}
     >
-      {cameraOff ? (
+      {isLive && !cameraOff && (
+        <video 
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            transform: "scaleX(-1)",
+          }}
+        />        
+      )}
+
+      {!isLive && !cameraOff && (
+        <img src={imgSrc}
+            alt={label}
+            style={{width: "100%", height: "100%", objectFit: "cover" }}
+        />
+      )}
+
+      {cameraOff && (
         <div
           style={{
             width: "100%",
@@ -29,26 +95,20 @@ export default function VideoTile({ label, imgSrc, cameraOff = false }) {
           <CameraOffIcon />
           <span style={{ fontSize: 13 }}>Camera Off</span>
         </div>
-      ) : (
-        <img
-          src={imgSrc}
-          alt={label}
-          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      )}
+
+    {!cameraOff && (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background: "linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.5) 100%)",
+            borderRadius: 12,
+          }}
         />
       )}
 
-      {/* Gradient overlay */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: "linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.5) 100%)",
-          borderRadius: 12,
-        }}
-      />
-
-      {/* Label badge */}
-      <div
+<div
         style={{
           position: "absolute",
           top: 14,
@@ -65,6 +125,7 @@ export default function VideoTile({ label, imgSrc, cameraOff = false }) {
       >
         {label}
       </div>
+
     </div>
-  );
+  )
 }

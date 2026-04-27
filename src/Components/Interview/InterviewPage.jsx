@@ -84,11 +84,13 @@ export default function InterviewPage() {
                 label="You (Candidate)"
                 imgSrc={CANDIDATE_IMG}
                 cameraOff={cameraOff}
+                isLive={!cameraOff}
               />
             </div>
           )}
 
           {/* Videos — stacked when notepad open */}
+          {/* Stacked — notepad open */}
           {notepadOpen && (
             <div
               style={{
@@ -97,17 +99,23 @@ export default function InterviewPage() {
                 flexDirection: "column",
                 gap: 14,
                 minHeight: 0,
+                overflow: "hidden",      // ← ADD
               }}
             >
-              <VideoTile
-                label="You (Candidate)"
-                imgSrc={CANDIDATE_IMG}
-                cameraOff={cameraOff}
-              />
-              <VideoTile
-                label="Interviewer (AI)"
-                imgSrc={INTERVIEWER_IMG}
-              />
+              <div style={{ flex: 1, minHeight: 0, position: "relative" }}>   {/* ← WRAP each tile */}
+                <VideoTile
+                  label="You (Candidate)"
+                  imgSrc={CANDIDATE_IMG}
+                  cameraOff={cameraOff}
+                  isLive={!cameraOff}
+                />
+              </div>
+              <div style={{ flex: 1, minHeight: 0, position: "relative" }}>   {/* ← WRAP each tile */}
+                <VideoTile
+                  label="Interviewer (AI)"
+                  imgSrc={INTERVIEWER_IMG}
+                />
+              </div>
             </div>
           )}
         </div>
